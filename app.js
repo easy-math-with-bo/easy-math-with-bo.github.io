@@ -29,19 +29,25 @@ function after(){
 /* Makes everything as large as the window allows. All sizes are in rem, so this one number scales the whole game.
    NEED is the height and width each game takes at normal size; tools/measure.cjs prints it. */
 const NEED={num:[619,805],hop:[538,394],sub:[447,685],cmp:[530,330],add:[547,685],ten:[547,608],mul:[440,494],story:[547,685],ways:[549,330],fact:[488,435],tens:[523,379],div:[595,563],diff:[327,472],pyr:[519,288],pat:[338,684],path:[543,392],bars:[540,472],who:[435,562],mys:[472,420],shape:[605,284],bond:[614,400],saw:[606,540]};
+const FIT={};let nest='';
+const page=()=>Puzzles.on?(Puzzles.S.v==='end'?'end':Puzzles.S.g):S.v==='sum'?S.op:S.v==='play'?'num':S.v==='cat'?'cat-'+S.c:S.v==='grown'?'grown'+(S.tab||0):S.v;
 function size(){
-  const w=innerWidth,h=innerHeight,q=Puzzles.on?Puzzles.S:S,k=Puzzles.on?(q.v==='end'?'end':q.g):q.v==='sum'?q.op:q.v==='play'?'num':q.v,need=NEED[k];
-  const two=!!need&&w>=960&&h>=480&&w>h*1.15,z=two?Math.max(.85,Math.min(w/(Math.max(need[1],480)+375),h/Math.max(need[0]+20,500))):Math.max(1,need?Math.min(w/700,h/(need[0]+260)):k==='home'?Math.min(w/820,h/520):Math.min(w/820,h/600));
-  document.documentElement.style.fontSize=16*Math.min(z,3.5)+'px';app.classList.toggle('two',two);
+  const w=innerWidth,h=innerHeight,k=page(),need=NEED[k],f=FIT[k]||1,wide=w>=600&&w>h*1.15,two=wide&&!!need;
+  const z=two?Math.min(w/(Math.max(need[1],480)+375),h/Math.max(need[0]+20,500)):wide?Math.min(w/960,h/540):Math.max(1,need?Math.min(w/700,h/(need[0]+260)):Math.min(w/520,h/760));
+  const r=document.documentElement.style;r.fontSize=16*Math.min(z,4)*f+'px';r.setProperty('--vw',w/100*f+'px');r.setProperty('--vh',h/100*f+'px');
+  app.classList.toggle('two',two);app.classList.toggle('wide',wide);app.dataset.page=k;
 }
-addEventListener('resize',size);
+/* No page scrolls: if one is still too tall, make it a little smaller and remember that */
+function fit(){const k=page();while(document.documentElement.scrollHeight>innerHeight+1&&(FIT[k]||1)>.5){FIT[k]=(FIT[k]||1)-.03;size()}}
+const homeButton=()=>`<button class="small" id="home" data-a="home">${nest?'Back':'Home'}</button>`;
+addEventListener('resize',()=>{for(const k in FIT)delete FIT[k];size();fit()});
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const bl=(n)=>n===1?'1 block':n+' blocks';
 const block=(k,o={})=>{const c=`b ${o.c||''} ${o.p?'pic':''}`,t=o.p?PIC[o.p]+(o.t?`<em>${o.t}</em>`:''):o.t||'',n=o.n?' data-new':'';return o.id?`<button class="${c}" id="${o.id}" data-a="${o.a}" aria-label="${o.l}" style="--k:${k}"${n}>${t}</button>`:`<span class="${c}" style="--k:${k}"${n}>${t}</span>`};
 /* wide: how many go in a row when the game has a wide screen */
 const set=(n,cols,size,f,wide)=>`<div class="set ${wide?'wd':''}" style="--c:${cols};--d:${wide};--s:${size}">${Array.from({length:n},(_,i)=>f(i)).join('')}</div>`;
 const five=i=>i<5?'var(--red)':'var(--teal)';
-const SZ='clamp(2.75rem,13vw,4.5rem)';
+const SZ='clamp(2.75rem,calc(13*var(--vw)),4.5rem)';
 function picks(ans){const s=new Set([ans]);while(s.size<3)s.add(Math.max(1,ans+R(-2,2)));return[...s].sort((a,b)=>a-b)}
 function begin(n,step){
   S={v:'play',fresh:1,n,step,miss:0,ok:false,wrong:[],msg:''};
@@ -87,7 +93,7 @@ function stepped(word){tone(Math.min(S.k-1,10));if(ready()){S.msg=askNow();draw(
 /* Once the blocks are moved, each one left can be tapped: it shows its number and Bo says it */
 const order=(g,i)=>{const mine=S.tal.filter(x=>x.startsWith(g+'_'));return mine.indexOf(g+'_'+i)+1};
 const left=(k,o,i,g=0)=>{if(!ready()||S.ok||S.demo)return block(k,o);const n=order(g,i);return block(k,{...o,n:0,id:`y${g}_${i}`,a:`tally:${g}_${i}`,t:n||'',l:n?`Number ${n}`:'Tap to count this one',c:n&&S.now===g+'_'+i?'pop':''})};
-const Z='clamp(2.375rem,11vw,3.75rem)',Z2='clamp(1.625rem,7.5vw,2.5rem)';
+const Z='clamp(2.375rem,calc(11*var(--vw)),3.75rem)',Z2='clamp(1.625rem,calc(7.5*var(--vw)),2.5rem)';
 function sumBoard(){
   const{op,a,b,k}=S;
   if(op==='cmp')return`<div class="many">${[a,b].map((n,i)=>`<button class="raft side ${S.ok&&n===S.ans?'best':''}" id="side${i}" data-a="side:${i}" ${S.ok?'disabled':''} aria-label="Raft with ${bl(n)}">${set(n,3,Z2,()=>block(i?'var(--teal)':'var(--red)'))}</button>`).join('')}</div>`;
@@ -105,11 +111,11 @@ function next(){if(S.step<last(S.n))begin(S.n,S.step+1);else{P.done[S.n]=1;save(
 function board(){
   const {n,step}=S;
   if(step===0)return`<div class="raft">${set(n,Math.min(n,5),SZ,i=>{const h=S.hit.indexOf(i);return block(five(i),{id:'c'+i,a:'count:'+i,c:h<0?'dim':'',t:h<0?'':h+1,l:h<0?'Block, not counted':'Block '+(h+1)})},n)}</div>`;
-  if(step===1)return`<div class="raft" aria-label="Raft with ${bl(S.on)}">${S.on?set(S.on,Math.min(S.on,5),'clamp(2.375rem,11vw,3.75rem)',i=>S.ok?block(five(i)):block(five(i),{n:i===S.on-1,id:'r'+i,a:'off',l:'Take a block off the raft'}),S.on):'<span style="color:#fff">The raft is empty</span>'}</div>
-   ${S.ok?'':`<div class="pile">${set(S.pile-S.on,Math.min(7,Math.max(1,S.pile-S.on)),'clamp(2.25rem,10vw,3.25rem)',i=>block('var(--yel)',{id:'p'+i,a:'on',l:'Put a block on the raft'}),Math.max(1,S.pile-S.on))}</div>`}`;
-  if(step===2){const b=n-S.a,ca=Math.ceil(S.a/2),cb=Math.ceil(b/2),s=`min(4rem,calc((100vw - 7.5rem - var(--side,0rem))/${ca+cb+1}))`;
+  if(step===1)return`<div class="raft" aria-label="Raft with ${bl(S.on)}">${S.on?set(S.on,Math.min(S.on,5),'clamp(2.375rem,calc(11*var(--vw)),3.75rem)',i=>S.ok?block(five(i)):block(five(i),{n:i===S.on-1,id:'r'+i,a:'off',l:'Take a block off the raft'}),S.on):'<span style="color:#fff">The raft is empty</span>'}</div>
+   ${S.ok?'':`<div class="pile">${set(S.pile-S.on,Math.min(7,Math.max(1,S.pile-S.on)),'clamp(2.25rem,calc(10*var(--vw)),3.25rem)',i=>block('var(--yel)',{id:'p'+i,a:'on',l:'Put a block on the raft'}),Math.max(1,S.pile-S.on))}</div>`}`;
+  if(step===2){const b=n-S.a,ca=Math.ceil(S.a/2),cb=Math.ceil(b/2),s=`min(4rem,calc((calc(100*var(--vw)) - 7.5rem - var(--side,0rem))/${ca+cb+1}))`;
    return`<div class="raft" id="join" style="gap:${S.j?.3:5.6}rem;align-items:end">${set(S.a,ca,s,()=>block('var(--red)'))}${set(b,cb,s,()=>block('var(--teal)'))}</div>`}
-  const v=n-S.h;return`<div class="raft">${set(v,Math.min(v,3),'clamp(2rem,9vw,3.375rem)',()=>block('var(--red)'))}${S.ok?set(S.h,Math.min(S.h,3),'clamp(2rem,9vw,3.375rem)',()=>block('var(--teal)',{})):leaf}</div>`;
+  const v=n-S.h;return`<div class="raft">${set(v,Math.min(v,3),'clamp(2rem,calc(9*var(--vw)),3.375rem)',()=>block('var(--red)'))}${S.ok?set(S.h,Math.min(S.h,3),'clamp(2rem,calc(9*var(--vw)),3.375rem)',()=>block('var(--teal)',{})):leaf}</div>`;
 }
 function foot(){
   if(S.ok)return`<button class="go" id="next" data-a="next">Next</button>`;
@@ -118,32 +124,44 @@ function foot(){
   if(S.step>1)return`<div class="picks">${S.ch.map(c=>`<button class="pick" id="k${c}" data-a="pick:${c}" ${S.wrong.includes(c)?'disabled':''}>${c}</button>`).join('')}</div>`;
   return'';
 }
+const CATS={more:{t:'More number games',g:'More number games',w:3,p:2},puz:{t:'Puzzles',g:'Puzzles',w:4,p:2},warm:{t:'Warm up',w:5,p:3}};
+const TEACH={add:'Moving blocks first, with totals up to 20.',sub:'Taking blocks away, then counting what is left.',ten:'Filling ten first makes bigger sums easier.',hop:'Adding and taking away as moves along the numbers.',story:'Hearing a sum in words, with 12 different stories.',cmp:'Comparing two amounts.',mul:'Equal groups, the start of multiplying.',div:'Fair shares, the start of dividing.',
+  bond:'Two parts make a whole.',ways:'One number splits in many ways.',fact:'How adding and taking away are linked.',tens:'What each digit in a two-digit number means.',bars:'Showing a sum as bars, as in Singapore math.',diff:'Comparing two amounts with bars.',
+  saw:'The equals sign means both sides are the same.',pyr:'Finding missing numbers.',pat:'What repeats, and what comes next.',path:'Missing numbers, and pairs that make ten.',shape:'Shapes and turning.',who:'First, second and third, from clues.',mys:'Comparing numbers to find a hidden one.',
+  0:'One number word for each block. The last word is the total.',1:'Hearing a number and making that amount.',2:'Two parts make a whole, the start of adding.',3:'Finding the missing part, the start of taking away.'};
 const soundButton=()=>`<button class="small" id="snd" data-a="snd" aria-pressed="${P.sound}">${P.sound?'Sound on':'Sound off'}</button>`;
 function draw(){
   size();
   const f=document.activeElement&&document.activeElement.id;
-  if(S.v==='home')app.innerHTML=`<header><span class="sp"></span>${soundButton()}<button class="small" id="gr" data-a="gate">Grown-ups</button></header>
-   <div class="home"><div><h1>Easy Math with Bo</h1><p>Do five sums and win a prize for Bo.</p><button class="go" id="play" data-a="play">Play</button></div>${bo}</div>
-   <div class="prizes" role="img" aria-label="Bo's prizes: ${Math.min(P.prize,6)} of 6">${PRIZES.map((z,i)=>`<span class="${i<P.prize?'':'no'}">${z[1]}</span>`).join('')}</div><h2>Pick a game</h2>
-   <div class="ops">${Object.entries(OPS).map(([k,o])=>`<button class="op" id="o-${k}" data-a="sum:${k}"><b aria-hidden="true">${o.s}</b>${o.t}${P.sums[k]?`<i>${star}</i>`:''}</button>`).join('')}</div>${Puzzles.menu()}<h2>Warm up with a number</h2><div class="logs">${W.slice(1).map((w,i)=>`<button class="log" id="n${i+1}" data-a="num:${i+1}" aria-label="Number ${w}${P.done[i+1]?', built':''}">${i+1}${P.done[i+1]?`<i>${star}</i>`:''}</button>`).join('')}</div>${window.WEBSITE?'<nav class="links" aria-label="For grown-ups"><a href="about.html">About</a><a href="android.html">Download for Android</a></nav>':''}`;
-  else if(S.v==='sum')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><ol aria-label="Question ${S.q+1} of 5">${[0,1,2,3,4].map(i=>`<li class="dot ${i===S.q?'now':i<S.q?'past':''}"></li>`).join('')}</ol>${soundButton()}</header>
+  if(S.v==='home')app.innerHTML=`<header>${window.WEBSITE?'<a class="small" id="about" href="about.html">About</a><a class="small" id="get" href="android.html">Get the app</a>':''}<span class="sp"></span>${soundButton()}<button class="small" id="gr" data-a="gate">Grown-ups</button></header>
+   <main class="hm"><div class="home"><div><h1>Easy Math with Bo</h1><p>Do five sums and win a prize for Bo.</p><button class="go" id="play" data-a="play">Play</button></div>${bo}</div>
+   <div class="prizes" role="img" aria-label="Bo's prizes: ${Math.min(P.prize,6)} of 6">${PRIZES.map((z,i)=>`<span class="${i<P.prize?'':'no'}">${z[1]}</span>`).join('')}</div>
+   <div class="games2"><div class="ops">${Object.entries(OPS).map(([k,o])=>`<button class="op" id="o-${k}" data-a="sum:${k}"><b aria-hidden="true">${o.s}</b>${o.t}${P.sums[k]?`<i>${star}</i>`:''}</button>`).join('')}</div>
+   <div class="nest">${Object.entries(CATS).map(([k,c])=>`<button class="op" id="t-${k}" data-a="cat:${k}">${c.g?Puzzles.G[Puzzles.GROUPS[c.g][0]].icon:'<b aria-hidden="true">123</b>'}${c.t}</button>`).join('')}</div></div></main>`;
+  else if(S.v==='cat'){const c=CATS[S.c];app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><h1 class="title">${c.t}</h1>${soundButton()}</header>
+   <main class="cat" style="--w:${c.w};--p:${c.p}">${c.g?Puzzles.menu(c.g):W.slice(1).map((w,i)=>`<button class="op" id="n${i+1}" data-a="num:${i+1}" aria-label="Number ${w}${P.done[i+1]?', built':''}"><b aria-hidden="true">${i+1}</b>${w}${P.done[i+1]?`<i>${star}</i>`:''}</button>`).join('')}</main>`}
+  else if(S.v==='sum')app.innerHTML=`<header>${homeButton()}<ol aria-label="Question ${S.q+1} of 5">${[0,1,2,3,4].map(i=>`<li class="dot ${i===S.q?'now':i<S.q?'past':''}"></li>`).join('')}</ol>${soundButton()}</header>
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>
    <div class="eq ${S.ok?'pop':''}">${S.op==='cmp'?`${S.a} ${S.ok?(S.a>S.b?'&gt;':'&lt;'):'?'} ${S.b}`:`${S.a} ${S.sg} ${S.b} = ${S.ok?S.ans:'?'}`}</div>${sumBoard()}
    <div class="foot">${S.demo?`<button class="tip" id="skip" data-a="skip">My turn</button>`:S.ok?`<button class="go" id="next" data-a="sumnext">Next</button>`:!S.k&&!S.miss?`<button class="tip" id="ex" data-a="example">Show me an example</button>`:ready()?`<div class="picks">${S.ch.map(c=>`<button class="pick" id="k${c}" data-a="sumpick:${c}" ${S.wrong.includes(c)?'disabled':''}>${c}</button>`).join('')}</div>`:''}</div></main>`;
-  else if(S.v==='sumend')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>${S.pz<6?`You won ${PRIZES[S.pz][0]}!`:'5 sums done!'}</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${S.pz<6?PRIZES[S.pz][1]:star}</div></div><button class="go" id="nn" data-a="${S.mix?'play':'sum:'+S.op}">Play again</button></main>`;
-  else if(S.v==='play')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><ol>${STEPS.slice(0,last(S.n)+1).map((s,i)=>`<li class="${i===S.step?'now':i<S.step?'past':''}" ${i===S.step?'aria-current="step"':''}>${s}</li>`).join('')}</ol>${soundButton()}</header>
+  else if(S.v==='sumend')app.innerHTML=`<header>${homeButton()}<span class="sp"></span>${soundButton()}</header><main class="play ${S.fresh?'fresh':''}"><div style="width:min(calc(46*var(--vw)),14.375rem)">${bo}</div><div class="sheet"><h2>${S.pz<6?`You won ${PRIZES[S.pz][0]}!`:'5 sums done!'}</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${S.pz<6?PRIZES[S.pz][1]:star}</div></div><button class="go" id="nn" data-a="${S.mix?'play':'sum:'+S.op}">Play again</button></main>`;
+  else if(S.v==='play')app.innerHTML=`<header>${homeButton()}<ol>${STEPS.slice(0,last(S.n)+1).map((s,i)=>`<li class="${i===S.step?'now':i<S.step?'past':''}" ${i===S.step?'aria-current="step"':''}>${s}</li>`).join('')}</ol>${soundButton()}</header>
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>
    ${S.ok?`<div class="big pop">${S.step===3?S.h:S.n}</div>`:''}${board()}<div class="foot">${foot()}</div></main>`;
-  else if(S.v==='end')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header>
-   <main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>You built ${W[S.n]}!</h2><div style="width:5rem;margin:0.5rem auto">${star}</div></div>${S.n<10?`<button class="go" id="nn" data-a="num:${S.n+1}">Build ${S.n+1}</button>`:`<button class="go" id="nn" data-a="home">All numbers</button>`}</main>`;
+  else if(S.v==='end')app.innerHTML=`<header>${homeButton()}<span class="sp"></span>${soundButton()}</header>
+   <main class="play ${S.fresh?'fresh':''}"><div style="width:min(calc(46*var(--vw)),14.375rem)">${bo}</div><div class="sheet"><h2>You built ${W[S.n]}!</h2><div style="width:5rem;margin:0.5rem auto">${star}</div></div>${S.n<10?`<button class="go" id="nn" data-a="num:${S.n+1}">Build ${S.n+1}</button>`:`<button class="go" id="nn" data-a="home">All numbers</button>`}</main>`;
   else if(S.v==='gate')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button></header><main class="play ${S.fresh?'fresh':''}"><div class="sheet" style="max-width:28.75rem;text-align:start"><h2>For grown-ups</h2><p><label for="ans">What is ${S.x} × ${S.y}?</label></p><form id="gf"><input id="ans" inputmode="numeric" autocomplete="off"><button class="go">Open</button></form><p role="status">${S.err||''}</p></div></main>`;
-  else app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button></header><main><div class="sheet"><h2>Right first time</h2>${STEPS.map((s,i)=>{const[k,t]=P.skill[i];return`<div class="row"><strong>${s}</strong><div class="bar"><b style="width:${t?k/t*100:0}%"></b></div><span>${t?`${k} of ${t}`:'Not played'}</span></div>`}).join('')}${Object.entries(OPS).map(([k,o])=>{const[c,t]=P.ops[k];return`<div class="row"><strong>${o.t}</strong><div class="bar"><b style="width:${t?c/t*100:0}%"></b></div><span>${t?`${c} of ${t}`:'Not played'}</span></div>`}).join('')}${Puzzles.names.map(([k,n])=>{const[c,t]=P.puz[k]||[0,0];return`<div class="row"><strong>${n}</strong><div class="bar"><b style="width:${t?c/t*100:0}%"></b></div><span>${t?`${c} of ${t}`:'Not played'}</span></div>`}).join('')}</div>
-   <div class="sheet"><h2>What each game teaches</h2><p><strong>Count:</strong> one number word for each block, and the last word is the total.</p><p><strong>Build:</strong> hearing a number and making that amount.</p><p><strong>Join:</strong> two parts make a whole, the start of adding.</p><p><strong>Split:</strong> finding the missing part, the start of taking away.</p><p><strong>Add and Take away:</strong> moving blocks before choosing the answer, with totals up to 20.</p><p><strong>Make ten:</strong> filling ten first makes bigger sums easier.</p><p><strong>Hop:</strong> adding and taking away as moves along the numbers.</p><p><strong>Stories:</strong> hearing a sum in words, with 12 different stories.</p><p><strong>Which is more?</strong> comparing two amounts.</p><p>Sums get harder after two right first time, and easier after a mistake.</p><p><strong>Groups:</strong> equal groups, the start of multiplying.</p><p><strong>Share:</strong> fair shares, the start of dividing.</p><p><strong>Number bonds, All the ways and Fact family:</strong> how a number splits into parts, and how adding and taking away are linked.</p><p><strong>Tens and ones:</strong> what each digit in a two-digit number means.</p><p><strong>Bar stories and How many more?</strong> showing a sum as bars, as in Singapore math.</p><p><strong>Seesaw:</strong> the equals sign means both sides are the same.</p><p><strong>Number pyramid, Bo’s path and Mystery number:</strong> missing numbers, pairs that make ten, and comparing.</p><p><strong>Patterns, Shape builder and Who lives where?</strong> what repeats, shapes and turning, and first, second, third.</p><p>Progress stays in this device only.</p><button class="go" id="rs" data-a="reset">${S.sure?'Tap again to clear':'Clear progress'}</button></div></main>`;
-  app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v==='home'||S.v==='end'||S.v==='sumend');after();
+  else{const t=S.tab||0,row=(n,[c,q],d)=>`<div><strong>${n}</strong><span>${q?`${c} of ${q}`:'Not played'}</span><p>${d}</p></div>`,puz=g=>Puzzles.GROUPS[g].map(k=>row(Puzzles.G[k].t,P.puz[k]||[0,0],TEACH[k])).join('');
+   app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><h1 class="title">For grown-ups</h1></header><main class="kids"><div class="tabs">${['Sums','Number games','Puzzles','Warm up'].map((n,i)=>`<button class="small" id="tab${i}" data-a="tab:${i}" aria-pressed="${i===t}">${n}</button>`).join('')}</div>
+   <div class="sheet"><h2>Right first time</h2><div class="gr">${t===0?Object.entries(OPS).map(([k,o])=>row(o.t,P.ops[k],TEACH[k])).join(''):t===1?puz('More number games'):t===2?puz('Puzzles'):STEPS.map((n,i)=>row(n,P.skill[i],TEACH[i])).join('')}</div>
+   ${t===0?'<p>Sums get harder after two right first time, and easier after a mistake.</p>':t===3?`<p>Progress stays in this device only.</p><button class="go" id="rs" data-a="reset">${S.sure?'Tap again to clear':'Clear progress'}</button>`:''}</div></main>`}
+  app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v==='home'||S.v==='end'||S.v==='sumend');fit();after();
   const e=f&&document.getElementById(f);if(e)e.focus({preventScroll:true});
 }
 const act={
-  home(){clearTimeout(clock);Puzzles.stop();hush();S={v:'home'};draw()},
+  home(){clearTimeout(clock);const game=Puzzles.on||!['home','cat'].includes(S.v);Puzzles.stop();hush();if(nest&&game)S={v:'cat',c:nest};else{nest='';S={v:'home'}}draw()},
+  cat(c){nest=c;S={v:'cat',c};draw()},
+  tab(t){S={v:'grown',tab:+t};draw()},
   puzzle(g){S={v:'puzzle'};Puzzles.start(g)},
   num(n){begin(+n,0)},
   sum(op){ask(op,0)},
@@ -161,7 +179,7 @@ const act={
   next,again(){say(S.msg)},
   snd(){P.sound=!P.sound;if(!P.sound)hush();save();draw()},
   gate(){S={v:'gate',x:R(6,9),y:R(6,9)};draw();$('#ans').focus()},
-  reset(){if(!S.sure){S.sure=1;draw();return}P={done:{},skill:[[0,0],[0,0],[0,0],[0,0]],sound:P.sound,seen:P.seen};fix();save();S={v:'grown'};draw()},
+  reset(){if(!S.sure){S.sure=1;draw();return}P={done:{},skill:[[0,0],[0,0],[0,0],[0,0]],sound:P.sound,seen:P.seen};fix();save();S={v:'grown',tab:3};draw()},
   count(i){i=+i;if(S.ok||S.hit.includes(i))return;S.hit.push(i);const c=S.hit.length;tone(c-1);if(c===S.n)win(`${c}! ${c===1?'There is':'There are'} ${bl(c)}.`);else{draw();say(String(c));document.getElementById('c'+i).classList.add('pop')}},
   on(x,el){if(S.on<S.pile){grab(el);S.on++;tone(Math.min(S.on-1,10));draw()}},
   off(x,el){if(S.on){away(el);S.on--;draw()}},
@@ -173,5 +191,5 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
 app.addEventListener('input',e=>{if(e.target.id!=='slide'||S.j)return;const v=+e.target.value;$('#join').style.gap=5.6-5.3*v/100+'rem';if(v>=95){S.j=true;S.msg='How many now?';tone(4,.4);draw();say(S.msg)}});
 app.addEventListener('submit',e=>{e.preventDefault();if(+$('#ans').value===S.x*S.y)S={v:'grown'};else S.err='Not quite. Try again.';draw()});
 draw();
-/* Android's Back button asks this: true means the app went back to its home screen */
+/* Android's Back button asks this: true means the app went one page back */
 window.appBack=()=>{if(S.v==='home')return false;act.home();return true};

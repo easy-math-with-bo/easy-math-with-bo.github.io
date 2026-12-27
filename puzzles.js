@@ -13,7 +13,7 @@ const bl=n=>n===1?'1 block':n+' blocks';
 /* Pieces */
 const block=(k,o={})=>o.a?`<button class="b" id="${o.id}" data-a="${o.a}" aria-label="${o.l}" style="--k:${k}"${o.n?' data-new':''}></button>`:`<span class="b" style="--k:${k}"${o.n?' data-new':''}></span>`;
 const set=(n,cols,size,f)=>n?`<div class="set" style="--c:${Math.min(cols,n)};--s:${size}">${Array.from({length:n},(_,i)=>f(i)).join('')}</div>`:'';
-const M='clamp(2.125rem,9.5vw,3.375rem)',T='clamp(1.375rem,6.2vw,2.125rem)',PAN='clamp(1.75rem,8vw,2.625rem)';
+const M='clamp(2.125rem,calc(9.5*var(--vw)),3.375rem)',T='clamp(1.375rem,calc(6.2*var(--vw)),2.125rem)',PAN='clamp(1.75rem,calc(8*var(--vw)),2.625rem)';
 const near=ans=>{const s=new Set([ans]);while(s.size<3)s.add(Math.max(1,ans+R(-2,2)));return[...s].sort((a,b)=>a-b)};
 const dots=(n,k,off=0)=>`<span class="dots" style="--c:${Math.min(n,5)};--k:${k}">${Array.from({length:n},(_,i)=>`<b class="${i>=n-off?'off':''}"></b>`).join('')}</span>`;
 const picks=(ch,face=x=>x,name=x=>x)=>`<div class="picks">${ch.map((c,i)=>`<button class="pick ${face(c)===c?'':'art'}" id="k${i}" data-a="pick:${i}" aria-label="${name(c)}" ${S.wrong.includes(i)?'disabled':''}>${face(c)}</button>`).join('')}</div>`;
@@ -165,7 +165,7 @@ path:{t:'Bo’s path',icon:sh('<ellipse cx="13" cy="46" rx="11" ry="8" fill="#c9
     return{t,n,st:0,at:0,help:0,...this.stone(t,n)}},
   stone(t,n){const c=R(1,t-1);let ch;do ch=mix([t-c,R(1,t-1),R(1,t-1)]);while(new Set(ch).size<3);return{c,ch,msg:`Bo is on ${c}. Which stone makes ${n} with it?`}},
   hint(){return S.st?['two',S.l.findIndex((x,i)=>!S.sel.includes(i)&&S.l.some((y,j)=>j!==i&&x+y===S.t))]:['pick',S.ch.indexOf(S.t-S.c)]},
-  board(){if(S.st)return`<div class="stones" style="grid-template-columns:repeat(3,clamp(4.375rem,22vw,6rem));gap:0.875rem">${S.l.map((x,i)=>`<button class="stone ${S.sel.includes(i)?'at':''}" id="w${i}" data-a="two:${i}">${x}</button>`).join('')}</div>${S.ok?eq(`${S.l[S.sel[0]]} + ${S.l[S.sel[1]]} = 10`):''}`;
+  board(){if(S.st)return`<div class="stones" style="grid-template-columns:repeat(3,clamp(4.375rem,calc(22*var(--vw)),6rem));gap:0.875rem">${S.l.map((x,i)=>`<button class="stone ${S.sel.includes(i)?'at':''}" id="w${i}" data-a="two:${i}">${x}</button>`).join('')}</div>${S.ok?eq(`${S.l[S.sel[0]]} + ${S.l[S.sel[1]]} = 10`):''}`;
     return`<div class="cross">${[0,1,2,3].map(i=>`<span class="stone ${i===S.at?'at':''}">${i===S.at?`${bo}<b>${S.ok?'':S.c}</b>`:i<S.at?'✓':''}</span>`).join('')}</div>${S.ok?'':eq(`${S.c} + ? = ${S.t}`)}${S.help&&!S.ok?frame(S.c,S.t):''}`},
   foot:()=>S.st?'':`<div class="picks">${S.ch.map((c,i)=>`<button class="stone big1" id="k${i}" data-a="pick:${i}" ${S.wrong.includes(i)?'disabled':''}>${c}</button>`).join('')}</div>`,
   two(i){i=+i;S.k=1;if(S.sel.includes(i)){S.sel=S.sel.filter(x=>x!==i);return draw()}S.sel.push(i);tone(S.l[i]);if(S.sel.length<2){draw();return say(String(S.l[i]))}const[x,y]=S.sel.map(j=>S.l[j]);if(x+y===S.t)return win(`Yes! ${x} and ${y} make ${S.t}.`);S.sel=[];mood='nope';S.miss++;tell('That does not make ten. Try another.')},
@@ -220,11 +220,11 @@ const act={
 function draw(){
   size();
   const f=document.activeElement&&document.activeElement.id,g=G[S.g];
-  if(S.v==='end')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play fresh"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>You finished the puzzles!</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${star}</div></div><button class="go" id="nn" data-a="game:${S.g}">Play again</button></main>`;
-  else app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><ol aria-label="Puzzle ${S.q+1} of ${ROUND}">${RANGE.map((_,i)=>`<li class="dot ${i===S.q?'now':i<S.q?'past':''}"></li>`).join('')}</ol>${soundButton()}</header>
+  if(S.v==='end')app.innerHTML=`<header>${homeButton()}<span class="sp"></span>${soundButton()}</header><main class="play fresh"><div style="width:min(calc(46*var(--vw)),14.375rem)">${bo}</div><div class="sheet"><h2>You finished the puzzles!</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${star}</div></div><button class="go" id="nn" data-a="game:${S.g}">Play again</button></main>`;
+  else app.innerHTML=`<header>${homeButton()}<ol aria-label="Puzzle ${S.q+1} of ${ROUND}">${RANGE.map((_,i)=>`<li class="dot ${i===S.q?'now':i<S.q?'past':''}"></li>`).join('')}</ol>${soundButton()}</header>
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>${g.board()}
    <div class="foot">${S.ok&&!S.demo?`<button class="go" id="next" data-a="next">Next</button>`:''}${S.ok?'':g.foot()}${S.demo?`<button class="tip" id="skip" data-a="skip" style="margin-top:0.75rem">My turn</button>`:!S.ok&&!S.st&&!S.k&&!S.miss?`<button class="tip" id="ex" data-a="example" style="margin-top:0.75rem">Show me an example</button>`:''}</div></main>`;
-  app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v!=='q');mood='';S.fresh=0;
+  app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v!=='q');fit();mood='';S.fresh=0;
   const el=$('[data-new]');if(el&&from&&!still){const q=el.getBoundingClientRect(),x=from.left-q.left,y=from.top-q.top;el.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.45}px,${Math.min(y,0)*.5-70}px) rotate(14deg)`,offset:.5},{transform:'none'}],{duration:430,easing:'ease-out'})}from=null;
   const beam=$('.beam');if(beam){const to=Math.max(-9,Math.min(9,(G.saw.right()-S.n)*3));beam.style.transform=`rotate(${to}deg)`;if(!still&&to!==tilt)beam.animate([{transform:`rotate(${tilt}deg)`},{transform:`rotate(${to+(to-tilt)*.35}deg)`,offset:.6},{transform:`rotate(${to}deg)`}],{duration:650,easing:'ease-in-out'});tilt=to}
   const e=f&&document.getElementById(f);if(e)e.focus({preventScroll:true});
@@ -234,7 +234,7 @@ const start=g=>{on=true;ask(g,0)};
 const stop=()=>{on=false;clearTimeout(clock);S={}};
 function click(b){const[a,x]=b.dataset.a.split(':');if(S.demo&&!['snd','skip'].includes(a))return;
   if(act[a])return act[a](x);if(['move','put','cell','add'].includes(a))from=b.getBoundingClientRect();run(a,x)}
-const menu=()=>Object.entries(GROUPS).map(([t,l])=>`<h2>${t}</h2><div class="games">${l.map(k=>`<button class="game" id="g-${k}" data-a="puzzle:${k}">${G[k].icon}${G[k].t}${P.done[k]?`<i>${star}</i>`:''}</button>`).join('')}</div>`).join('');
+const menu=t=>GROUPS[t].map(k=>`<button class="game" id="g-${k}" data-a="puzzle:${k}">${G[k].icon}${G[k].t}${P.done[k]?`<i>${star}</i>`:''}</button>`).join('');
 const names=Object.entries(G).map(([k,g])=>[k,g.t]);
-return{start,stop,click,menu,names,get on(){return on},get S(){return S},G,run,next:()=>act.next()};
+return{start,stop,click,menu,names,GROUPS,get on(){return on},get S(){return S},G,run,next:()=>act.next()};
 })();
