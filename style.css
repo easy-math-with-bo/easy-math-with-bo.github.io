@@ -118,3 +118,4 @@ button.b.pic,.pile button.b{animation:invite 1.3s ease-in-out infinite alternate
 .stone{height:clamp(46px,12vw,58px);border-radius:46%;background:#c9b49a;color:#3a1f14;font-size:24px;padding:0;box-shadow:0 5px 0 #0004}
 .stone.at{background:var(--yel);outline:4px solid #fff}.stone:disabled{opacity:.45}
 header li.dot{width:18px;height:18px;padding:0;border-radius:50%}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}.links a{background:var(--card);color:inherit;font-weight:700;border-radius:16px;padding:10px 20px;min-height:44px}
