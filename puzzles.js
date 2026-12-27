@@ -13,7 +13,7 @@ const bl=n=>n===1?'1 block':n+' blocks';
 /* Pieces */
 const block=(k,o={})=>o.a?`<button class="b" id="${o.id}" data-a="${o.a}" aria-label="${o.l}" style="--k:${k}"${o.n?' data-new':''}></button>`:`<span class="b" style="--k:${k}"${o.n?' data-new':''}></span>`;
 const set=(n,cols,size,f)=>n?`<div class="set" style="--c:${Math.min(cols,n)};--s:${size}">${Array.from({length:n},(_,i)=>f(i)).join('')}</div>`:'';
-const M='clamp(34px,9.5vw,54px)',T='clamp(22px,6.2vw,34px)',PAN='clamp(28px,8vw,42px)';
+const M='clamp(2.125rem,9.5vw,3.375rem)',T='clamp(1.375rem,6.2vw,2.125rem)',PAN='clamp(1.75rem,8vw,2.625rem)';
 const near=ans=>{const s=new Set([ans]);while(s.size<3)s.add(Math.max(1,ans+R(-2,2)));return[...s].sort((a,b)=>a-b)};
 const dots=(n,k,off=0)=>`<span class="dots" style="--c:${Math.min(n,5)};--k:${k}">${Array.from({length:n},(_,i)=>`<b class="${i>=n-off?'off':''}"></b>`).join('')}</span>`;
 const picks=(ch,face=x=>x,name=x=>x)=>`<div class="picks">${ch.map((c,i)=>`<button class="pick ${face(c)===c?'':'art'}" id="k${i}" data-a="pick:${i}" aria-label="${name(c)}" ${S.wrong.includes(i)?'disabled':''}>${face(c)}</button>`).join('')}</div>`;
@@ -31,9 +31,9 @@ bond:{t:'Number bonds',icon:sh('<path d="M30 17L14 44M30 17l16 27" stroke="#8a4b
   make(q){const n=R(...RANGE[q]),a=R(1,n-1);if(q%2)return{n,a,b:n-a,k:0,st:3,help:0,ch:near(n),msg:`One part is ${a}. One part is ${n-a}. What is the whole?`};return{n,a,b:n-a,k:0,st:0,help:0,msg:`${bl(n)}. Put ${a} on the other raft.`}},
   ans:()=>S.st===3?S.n:S.st===1?S.b:S.a,
   hint(){return S.st?['pick',S.ch.indexOf(this.ans())]:['move','']},
-  blocks:()=>`<div class="raft" style="gap:22px">${set(S.a,3,T,()=>block('var(--teal)'))}${set(S.b,3,T,()=>block('var(--red)'))}</div>`,
+  blocks:()=>`<div class="raft" style="gap:1.375rem">${set(S.a,3,T,()=>block('var(--teal)'))}${set(S.b,3,T,()=>block('var(--red)'))}</div>`,
   picture(){const hide=S.ok?0:S.st,p=(n,k,i)=>hide===i?`<div class="part miss" aria-label="Missing part">?</div>`:`<div class="part">${dots(n,k)}${n}</div>`;
-    return`<div class="bond"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 25L18 75M50 25l32 50" stroke="#8a4b2a" stroke-width="3" vector-effect="non-scaling-stroke" style="stroke-width:9px"/></svg>${hide===3?'<div class="part miss" aria-label="Missing whole">?</div>':`<div class="part whole">${dots(S.n,'var(--ink)')}${S.n}</div>`}<div class="parts">${p(S.a,'var(--teal)',2)}${p(S.b,'var(--red)',1)}</div></div>`},
+    return`<div class="bond"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 25L18 75M50 25l32 50" stroke="#8a4b2a" stroke-width="3" vector-effect="non-scaling-stroke" style="stroke-width:0.5625rem"/></svg>${hide===3?'<div class="part miss" aria-label="Missing whole">?</div>':`<div class="part whole">${dots(S.n,'var(--ink)')}${S.n}</div>`}<div class="parts">${p(S.a,'var(--teal)',2)}${p(S.b,'var(--red)',1)}</div></div>`},
   board(){
     if(!S.st)return`<div class="raft">${set(S.n-S.k,5,M,i=>block('var(--red)',{id:'m'+i,a:'move',l:'Move a block to the other raft'}))}</div><div class="raft to">${set(S.k,5,M,i=>block('var(--teal)',{n:i===S.k-1}))||'<span style="color:#fff">Other raft</span>'}</div>`;
     const eq=S.st===2?`<div class="eq ${S.ok?'pop':''}"><em>${S.ok?S.a:'?'}</em> + ${S.b} = ${S.n}</div>`:'';
@@ -121,7 +121,7 @@ tens:{t:'Tens and ones',icon:sh(Array.from({length:6},(_,i)=>`<rect x="${3+i*5}"
   board(){if(S.st===0)return`<button class="raft" id="tie" data-a="tie" aria-label="Tie ten sticks together"><div class="sticks loose">${stick.repeat(S.n)}</div></button>`;
     if(S.st===3)return`<div class="eq">${S.n}</div><div class="raft">${S.t+S.o?tens(S.t,S.o):'<span style="color:#fff">No sticks yet</span>'}</div>`;
     return`<div class="raft">${tens(Math.floor(S.n/10),S.n%10)}</div>${S.ok?eq(`${S.n}`):S.st===1?eq(`${S.n} = 10 + ?`):''}`},
-  foot(){return S.st===0?'':S.st===3?`<div class="picks"><button class="pick wide" id="at" data-a="add:t">+ ten</button><button class="pick wide" id="ao" data-a="add:o">+ one</button><button class="pick wide" id="clr" data-a="clear" ${S.t+S.o?'':'disabled'}>Clear</button></div><button class="go" id="check" data-a="check" style="margin-top:14px">Done</button>`:picks(S.ch)},
+  foot(){return S.st===0?'':S.st===3?`<div class="picks"><button class="pick wide" id="at" data-a="add:t">+ ten</button><button class="pick wide" id="ao" data-a="add:o">+ one</button><button class="pick wide" id="clr" data-a="clear" ${S.t+S.o?'':'disabled'}>Clear</button></div><button class="go" id="check" data-a="check" style="margin-top:0.875rem">Done</button>`:picks(S.ch)},
   tie(){if(S.st)return;S.k=1;S.st=1;S.ch=near(S.n-10);S.fresh=1;tone(5);tell('One ten! How many ones are left?')},
   add(x){S.k=1;if(x==='t'&&S.t<5)S.t++;if(x==='o'&&S.o<9)S.o++;tone(x==='t'?8:3);draw()},
   clear(){S.t=S.o=0;draw()},
@@ -155,7 +155,7 @@ pyr:{t:'Number pyramid',icon:sh('<rect x="20" y="4" width="20" height="16" rx="3
   val(){const[r,c]=S.todo[S.at];return S.rows[r][c]},
   hint(){return['pick',S.ch.indexOf(this.val())]},
   near2(){const[r,c]=S.todo[S.at];if(S.up)return[S.rows[r+1][c],S.rows[r+1][c+1]];const p=r-1,k=c>0&&!S.todo.slice(S.at).some(([x,y])=>x===r&&y===c-1)?c-1:c;return[S.rows[p][k],S.rows[r][k===c?c+1:c-1]]},
-  board(){const hid=(r,c)=>!S.ok&&S.todo.findIndex(([x,y])=>x===r&&y===c)>=S.at;let h='';if(S.help&&!S.ok){const[x,y]=this.near2();h=`<div class="raft" style="gap:22px">${S.up?set(x,3,T,()=>block('var(--red)'))+set(y,3,T,()=>block('var(--teal)')):set(x,5,T,i=>block(i<y?'var(--teal)':'var(--red)'))}</div>`}
+  board(){const hid=(r,c)=>!S.ok&&S.todo.findIndex(([x,y])=>x===r&&y===c)>=S.at;let h='';if(S.help&&!S.ok){const[x,y]=this.near2();h=`<div class="raft" style="gap:1.375rem">${S.up?set(x,3,T,()=>block('var(--red)'))+set(y,3,T,()=>block('var(--teal)')):set(x,5,T,i=>block(i<y?'var(--teal)':'var(--red)'))}</div>`}
     return`<div class="pyr">${S.rows.map((w,r)=>`<div>${w.map((v,c)=>{const x=hid(r,c),n=x&&S.todo[S.at][0]===r&&S.todo[S.at][1]===c;return`<span class="${n?'now':x?'hid':''}">${x?(n?'?':''):v}</span>`}).join('')}</div>`).join('')}</div>${h}`},
   foot:()=>picks(S.ch),
   pick(c){if(c!==this.val()){S.help=1;return oops(`Not ${c}. ${S.up?'Add the two blocks below it.':'Look at the block on top.'}`)}S.at++;S.help=0;S.wrong=[];tone(S.at+3);if(S.at===S.todo.length)return win('Yes! The pyramid is finished!');Object.assign(S,this.ask(S));tell('Yes! '+S.msg)}},
@@ -165,7 +165,7 @@ path:{t:'Bo’s path',icon:sh('<ellipse cx="13" cy="46" rx="11" ry="8" fill="#c9
     return{t,n,st:0,at:0,help:0,...this.stone(t,n)}},
   stone(t,n){const c=R(1,t-1);let ch;do ch=mix([t-c,R(1,t-1),R(1,t-1)]);while(new Set(ch).size<3);return{c,ch,msg:`Bo is on ${c}. Which stone makes ${n} with it?`}},
   hint(){return S.st?['two',S.l.findIndex((x,i)=>!S.sel.includes(i)&&S.l.some((y,j)=>j!==i&&x+y===S.t))]:['pick',S.ch.indexOf(S.t-S.c)]},
-  board(){if(S.st)return`<div class="stones" style="grid-template-columns:repeat(3,clamp(70px,22vw,96px));gap:14px">${S.l.map((x,i)=>`<button class="stone ${S.sel.includes(i)?'at':''}" id="w${i}" data-a="two:${i}">${x}</button>`).join('')}</div>${S.ok?eq(`${S.l[S.sel[0]]} + ${S.l[S.sel[1]]} = 10`):''}`;
+  board(){if(S.st)return`<div class="stones" style="grid-template-columns:repeat(3,clamp(4.375rem,22vw,6rem));gap:0.875rem">${S.l.map((x,i)=>`<button class="stone ${S.sel.includes(i)?'at':''}" id="w${i}" data-a="two:${i}">${x}</button>`).join('')}</div>${S.ok?eq(`${S.l[S.sel[0]]} + ${S.l[S.sel[1]]} = 10`):''}`;
     return`<div class="cross">${[0,1,2,3].map(i=>`<span class="stone ${i===S.at?'at':''}">${i===S.at?`${bo}<b>${S.ok?'':S.c}</b>`:i<S.at?'✓':''}</span>`).join('')}</div>${S.ok?'':eq(`${S.c} + ? = ${S.t}`)}${S.help&&!S.ok?frame(S.c,S.t):''}`},
   foot:()=>S.st?'':`<div class="picks">${S.ch.map((c,i)=>`<button class="stone big1" id="k${i}" data-a="pick:${i}" ${S.wrong.includes(i)?'disabled':''}>${c}</button>`).join('')}</div>`,
   two(i){i=+i;S.k=1;if(S.sel.includes(i)){S.sel=S.sel.filter(x=>x!==i);return draw()}S.sel.push(i);tone(S.l[i]);if(S.sel.length<2){draw();return say(String(S.l[i]))}const[x,y]=S.sel.map(j=>S.l[j]);if(x+y===S.t)return win(`Yes! ${x} and ${y} make ${S.t}.`);S.sel=[];mood='nope';S.miss++;tell('That does not make ten. Try another.')},
@@ -218,11 +218,12 @@ const act={
   snd(){P.sound=!P.sound;if(!P.sound)hush();save();draw()}
 };
 function draw(){
+  size();
   const f=document.activeElement&&document.activeElement.id,g=G[S.g];
-  if(S.v==='end')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play fresh"><div style="width:min(46vw,230px)">${bo}</div><div class="sheet"><h2>You finished the puzzles!</h2><div class="won" style="width:90px;margin:8px auto">${star}</div></div><button class="go" id="nn" data-a="game:${S.g}">Play again</button></main>`;
+  if(S.v==='end')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play fresh"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>You finished the puzzles!</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${star}</div></div><button class="go" id="nn" data-a="game:${S.g}">Play again</button></main>`;
   else app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><ol aria-label="Puzzle ${S.q+1} of ${ROUND}">${RANGE.map((_,i)=>`<li class="dot ${i===S.q?'now':i<S.q?'past':''}"></li>`).join('')}</ol>${soundButton()}</header>
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>${g.board()}
-   <div class="foot">${S.ok&&!S.demo?`<button class="go" id="next" data-a="next">Next</button>`:''}${S.ok?'':g.foot()}${S.demo?`<button class="tip" id="skip" data-a="skip" style="margin-top:12px">My turn</button>`:!S.ok&&!S.st&&!S.k&&!S.miss?`<button class="tip" id="ex" data-a="example" style="margin-top:12px">Show me an example</button>`:''}</div></main>`;
+   <div class="foot">${S.ok&&!S.demo?`<button class="go" id="next" data-a="next">Next</button>`:''}${S.ok?'':g.foot()}${S.demo?`<button class="tip" id="skip" data-a="skip" style="margin-top:0.75rem">My turn</button>`:!S.ok&&!S.st&&!S.k&&!S.miss?`<button class="tip" id="ex" data-a="example" style="margin-top:0.75rem">Show me an example</button>`:''}</div></main>`;
   app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v!=='q');mood='';S.fresh=0;
   const el=$('[data-new]');if(el&&from&&!still){const q=el.getBoundingClientRect(),x=from.left-q.left,y=from.top-q.top;el.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.45}px,${Math.min(y,0)*.5-70}px) rotate(14deg)`,offset:.5},{transform:'none'}],{duration:430,easing:'ease-out'})}from=null;
   const beam=$('.beam');if(beam){const to=Math.max(-9,Math.min(9,(G.saw.right()-S.n)*3));beam.style.transform=`rotate(${to}deg)`;if(!still&&to!==tilt)beam.animate([{transform:`rotate(${tilt}deg)`},{transform:`rotate(${to+(to-tilt)*.35}deg)`,offset:.6},{transform:`rotate(${to}deg)`}],{duration:650,easing:'ease-in-out'});tilt=to}

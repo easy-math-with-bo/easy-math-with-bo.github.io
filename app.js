@@ -22,16 +22,26 @@ function after(){
   const el=$('[data-new]');
   if(el&&from){const q=el.getBoundingClientRect(),x=from.left-q.left,y=from.top-q.top;el.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.45}px,${Math.min(y,0)*.5-70}px) rotate(14deg)`,offset:.5},{transform:'translate(0,0) scale(1.12,.86)',offset:.88},{transform:'none'}],{duration:430,easing:'ease-out'})}
   from=null;
-  const tk=$('.tok');if(tk){const pos=n=>{const h=$('#h'+n);return[h.offsetLeft+h.offsetWidth/2-25,h.offsetTop+h.offsetHeight/2-46]};const put=n=>{const[x,y]=pos(n);tk.style.left=x+'px';tk.style.top=y+'px'};put(S.ok?S.ans:S.a);
+  const tk=$('.tok');if(tk){const pos=n=>{const h=$('#h'+n);return[h.offsetLeft+h.offsetWidth/2-tk.offsetWidth/2,h.offsetTop+h.offsetHeight/2-tk.offsetWidth*.92]};const put=n=>{const[x,y]=pos(n);tk.style.left=x+'px';tk.style.top=y+'px'};put(S.ok?S.ans:S.a);
     if(S.ok&&mood==='yay'&&!still){const[ex,ey]=pos(S.ans),kf=[],d=S.ans>S.a?1:-1;for(let n=S.a;;n+=d){const[x,y]=pos(n);kf.push({transform:`translate(${x-ex}px,${y-ey}px)`});if(n===S.ans)break;const[u,v]=pos(n+d);kf.push({transform:`translate(${(x+u)/2-ex}px,${(y+v)/2-ey-38}px)`})}tk.animate(kf,{duration:380*S.b})}}
   mood='';S.fresh=0;
 }
+/* Makes everything as large as the window allows. All sizes are in rem, so this one number scales the whole game.
+   NEED is the height and width each game takes at normal size; tools/measure.cjs prints it. */
+const NEED={num:[619,805],hop:[538,394],sub:[447,685],cmp:[530,330],add:[547,685],ten:[547,608],mul:[440,494],story:[547,685],ways:[549,330],fact:[488,435],tens:[523,379],div:[595,563],diff:[327,472],pyr:[519,288],pat:[338,684],path:[543,392],bars:[540,472],who:[435,562],mys:[472,420],shape:[605,284],bond:[614,400],saw:[606,540]};
+function size(){
+  const w=innerWidth,h=innerHeight,q=Puzzles.on?Puzzles.S:S,k=Puzzles.on?(q.v==='end'?'end':q.g):q.v==='sum'?q.op:q.v==='play'?'num':q.v,need=NEED[k];
+  const two=!!need&&w>=960&&h>=480&&w>h*1.15,z=two?Math.max(.85,Math.min(w/(Math.max(need[1],480)+375),h/Math.max(need[0]+20,500))):Math.max(1,need?Math.min(w/700,h/(need[0]+260)):k==='home'?Math.min(w/820,h/520):Math.min(w/820,h/600));
+  document.documentElement.style.fontSize=16*Math.min(z,3.5)+'px';app.classList.toggle('two',two);
+}
+addEventListener('resize',size);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const bl=(n)=>n===1?'1 block':n+' blocks';
 const block=(k,o={})=>{const c=`b ${o.c||''} ${o.p?'pic':''}`,t=o.p?PIC[o.p]+(o.t?`<em>${o.t}</em>`:''):o.t||'',n=o.n?' data-new':'';return o.id?`<button class="${c}" id="${o.id}" data-a="${o.a}" aria-label="${o.l}" style="--k:${k}"${n}>${t}</button>`:`<span class="${c}" style="--k:${k}"${n}>${t}</span>`};
-const set=(n,cols,size,f)=>`<div class="set" style="--c:${cols};--s:${size}">${Array.from({length:n},(_,i)=>f(i)).join('')}</div>`;
+/* wide: how many go in a row when the game has a wide screen */
+const set=(n,cols,size,f,wide)=>`<div class="set ${wide?'wd':''}" style="--c:${cols};--d:${wide};--s:${size}">${Array.from({length:n},(_,i)=>f(i)).join('')}</div>`;
 const five=i=>i<5?'var(--red)':'var(--teal)';
-const SZ='clamp(44px,13vw,72px)';
+const SZ='clamp(2.75rem,13vw,4.5rem)';
 function picks(ans){const s=new Set([ans]);while(s.size<3)s.add(Math.max(1,ans+R(-2,2)));return[...s].sort((a,b)=>a-b)}
 function begin(n,step){
   S={v:'play',fresh:1,n,step,miss:0,ok:false,wrong:[],msg:''};
@@ -77,29 +87,29 @@ function stepped(word){tone(Math.min(S.k-1,10));if(ready()){S.msg=askNow();draw(
 /* Once the blocks are moved, each one left can be tapped: it shows its number and Bo says it */
 const order=(g,i)=>{const mine=S.tal.filter(x=>x.startsWith(g+'_'));return mine.indexOf(g+'_'+i)+1};
 const left=(k,o,i,g=0)=>{if(!ready()||S.ok||S.demo)return block(k,o);const n=order(g,i);return block(k,{...o,n:0,id:`y${g}_${i}`,a:`tally:${g}_${i}`,t:n||'',l:n?`Number ${n}`:'Tap to count this one',c:n&&S.now===g+'_'+i?'pop':''})};
-const Z='clamp(38px,11vw,60px)',Z2='clamp(26px,7.5vw,40px)';
+const Z='clamp(2.375rem,11vw,3.75rem)',Z2='clamp(1.625rem,7.5vw,2.5rem)';
 function sumBoard(){
   const{op,a,b,k}=S;
   if(op==='cmp')return`<div class="many">${[a,b].map((n,i)=>`<button class="raft side ${S.ok&&n===S.ans?'best':''}" id="side${i}" data-a="side:${i}" ${S.ok?'disabled':''} aria-label="Raft with ${bl(n)}">${set(n,3,Z2,()=>block(i?'var(--teal)':'var(--red)'))}</button>`).join('')}</div>`;
   const add=op==='add'||(op==='story'&&S.sg==='+'),pc=S.pic;
-  if(add)return`<div class="raft">${set(a+k,Math.min(5,a+k),Z,i=>left(i<a?'var(--red)':'var(--teal)',{p:pc,n:i===a+k-1&&k},i))}</div>${ready()?'':`<div class="pile">${set(b-k,b-k,Z,i=>block('var(--yel)',{p:pc,id:'s'+i,a:'more',l:pc?`Bring in a ${pc}`:'Add a block to the raft'}))}</div>`}`;
-  if(op==='sub'||op==='story')return`<div class="raft">${set(a,Math.min(5,a),Z,i=>S.gone.includes(i)?'<span class="b" style="--k:#0002;box-shadow:none"></span>':ready()?left('var(--red)',{p:pc},i):block('var(--red)',{p:pc,id:'t'+i,a:'less:'+i,l:pc?`Take this ${pc} away`:'Take this block away'}))}</div>`;
-  if(op==='ten')return`<div class="raft">${set(10,5,Z,i=>i<a?left('var(--red)',{},i):i<a+k?left('var(--teal)',{n:i===a+k-1},i):'<span class="b" style="--k:#0003;box-shadow:none"></span>')}</div><div class="pile">${set(b-k,Math.min(5,b-k),Z,i=>ready()?left('var(--teal)',{},10+i):block('var(--yel)',{id:'s'+i,a:'more',l:'Move a block to the raft'}))}</div>`;
+  if(add)return`<div class="raft">${set(a+k,Math.min(5,a+k),Z,i=>left(i<a?'var(--red)':'var(--teal)',{p:pc,n:i===a+k-1&&k},i),Math.min(10,a+k))}</div>${ready()?'':`<div class="pile">${set(b-k,b-k,Z,i=>block('var(--yel)',{p:pc,id:'s'+i,a:'more',l:pc?`Bring in a ${pc}`:'Add a block to the raft'}))}</div>`}`;
+  if(op==='sub'||op==='story')return`<div class="raft">${set(a,Math.min(5,a),Z,i=>S.gone.includes(i)?'<span class="b" style="--k:#0002;box-shadow:none"></span>':ready()?left('var(--red)',{p:pc},i):block('var(--red)',{p:pc,id:'t'+i,a:'less:'+i,l:pc?`Take this ${pc} away`:'Take this block away'}),Math.min(10,a))}</div>`;
+  if(op==='ten')return`<div class="raft">${set(10,5,Z,i=>i<a?left('var(--red)',{},i):i<a+k?left('var(--teal)',{n:i===a+k-1},i):'<span class="b" style="--k:#0003;box-shadow:none"></span>')}</div><div class="pile">${set(b-k,Math.min(5,b-k),Z,i=>ready()?left('var(--teal)',{},10+i):block('var(--yel)',{id:'s'+i,a:'more',l:'Move a block to the raft'}),Math.min(10,b-k))}</div>`;
   if(op==='hop')return`<div class="stones">${Array.from({length:[5,10,20][Math.max(P.lvl.hop,a>10||S.ans>10?3:a>5||S.ans>5?2:1)-1]},(_,i)=>`<button class="stone ${i+1===(S.ok?S.ans:a)?'at':''}" id="h${i+1}" data-a="land:${i+1}" ${S.ok||S.wrong.includes(i+1)?'disabled':''} ${S.ok&&i+1===S.ans?'style="opacity:1"':''}>${i+1}</button>`).join('')}<div class="tok">${bo}</div></div>`;
   if(op==='mul')return`<div class="many">${Array.from({length:a},(_,i)=>S.full.includes(i)?`<div class="raft ${S.full.at(-1)===i&&!S.ok?'stagger':''}">${set(b,2,Z2,j=>left(i%2?'var(--teal)':'var(--red)',{},i*b+j))}</div>`:`<button class="raft" id="g${i}" data-a="load:${i}" aria-label="Empty raft, tap to load ${b} blocks" style="color:#fff">Tap</button>`).join('')}</div>`;
-  return`${ready()?'':`<div class="pile">${set(a-k,Math.min(6,a-k),Z2,i=>block('var(--yel)',{id:'d'+i,a:'deal',l:'Give a block to the next friend'}))}</div>`}<div class="many">${Array.from({length:b},(_,i)=>{const c=Math.floor(k/b)+(i<k%b?1:0);return`<div class="pal">${bo}<div class="raft">${c?set(c,2,Z2,j=>left('var(--teal)',{n:j===c-1&&(k-1)%b===i},j,i)):''}</div></div>`}).join('')}</div>`;
+  return`${ready()?'':`<div class="pile">${set(a-k,Math.min(6,a-k),Z2,i=>block('var(--yel)',{id:'d'+i,a:'deal',l:'Give a block to the next friend'}),Math.min(12,a-k))}</div>`}<div class="many">${Array.from({length:b},(_,i)=>{const c=Math.floor(k/b)+(i<k%b?1:0);return`<div class="pal">${bo}<div class="raft">${c?set(c,2,Z2,j=>left('var(--teal)',{n:j===c-1&&(k-1)%b===i},j,i)):''}</div></div>`}).join('')}</div>`;
 }
 function sumWin(){const m={story:S.sg==='+'?`Yes! ${S.a} and ${S.b} make ${S.ans}.`:`Yes! ${S.a} take away ${S.b} leaves ${S.ans}.`,cmp:`Yes! ${S.ans} is more than ${Math.min(S.a,S.b)}.`,add:`Yes! ${S.a} and ${S.b} make ${S.ans}.`,sub:`Yes! ${S.a} take away ${S.b} leaves ${S.ans}.`,ten:`Yes! ${S.a} and ${S.b} make ${S.ans}.`,hop:`Yes! Bo lands on ${S.ans}.`,mul:`Yes! ${S.a} groups of ${S.b} make ${S.ans}.`,div:`Yes! ${S.a} shared by ${S.b} is ${S.ans} each.`}[S.op];S.ok=true;S.msg=m;mood='yay';if(S.demo)S.msg=m.replace('Yes! ','');else confetti();const o=S.op,k=P.ops[o];if(S.demo);else if(k[1]++,!S.miss){k[0]++;if(++P.run[o]>1){P.run[o]=0;P.lvl[o]=Math.min(3,P.lvl[o]+1)}}else{P.run[o]=0;P.lvl[o]=Math.max(1,P.lvl[o]-1)}save();draw();say(m);[0,2,4,5].forEach((x,i)=>setTimeout(()=>tone(x),i*110))}
 const last=n=>n===1?1:3;
 function next(){if(S.step<last(S.n))begin(S.n,S.step+1);else{P.done[S.n]=1;save();S={v:'end',fresh:1,n:S.n};confetti(40);draw();say(`You built ${W[S.n]}!`)}}
 function board(){
   const {n,step}=S;
-  if(step===0)return`<div class="raft">${set(n,Math.min(n,5),SZ,i=>{const h=S.hit.indexOf(i);return block(five(i),{id:'c'+i,a:'count:'+i,c:h<0?'dim':'',t:h<0?'':h+1,l:h<0?'Block, not counted':'Block '+(h+1)})})}</div>`;
-  if(step===1)return`<div class="raft" aria-label="Raft with ${bl(S.on)}">${S.on?set(S.on,Math.min(S.on,5),'clamp(38px,11vw,60px)',i=>S.ok?block(five(i)):block(five(i),{n:i===S.on-1,id:'r'+i,a:'off',l:'Take a block off the raft'})):'<span style="color:#fff">The raft is empty</span>'}</div>
-   ${S.ok?'':`<div class="pile">${set(S.pile-S.on,Math.min(7,Math.max(1,S.pile-S.on)),'clamp(36px,10vw,52px)',i=>block('var(--yel)',{id:'p'+i,a:'on',l:'Put a block on the raft'}))}</div>`}`;
-  if(step===2){const b=n-S.a,ca=Math.ceil(S.a/2),cb=Math.ceil(b/2),s=`min(64px,calc((100vw - 120px)/${ca+cb+1}))`;
-   return`<div class="raft" id="join" style="gap:${S.j?5:90}px;align-items:end">${set(S.a,ca,s,()=>block('var(--red)'))}${set(b,cb,s,()=>block('var(--teal)'))}</div>`}
-  const v=n-S.h;return`<div class="raft">${set(v,Math.min(v,3),'clamp(32px,9vw,54px)',()=>block('var(--red)'))}${S.ok?set(S.h,Math.min(S.h,3),'clamp(32px,9vw,54px)',()=>block('var(--teal)',{})):leaf}</div>`;
+  if(step===0)return`<div class="raft">${set(n,Math.min(n,5),SZ,i=>{const h=S.hit.indexOf(i);return block(five(i),{id:'c'+i,a:'count:'+i,c:h<0?'dim':'',t:h<0?'':h+1,l:h<0?'Block, not counted':'Block '+(h+1)})},n)}</div>`;
+  if(step===1)return`<div class="raft" aria-label="Raft with ${bl(S.on)}">${S.on?set(S.on,Math.min(S.on,5),'clamp(2.375rem,11vw,3.75rem)',i=>S.ok?block(five(i)):block(five(i),{n:i===S.on-1,id:'r'+i,a:'off',l:'Take a block off the raft'}),S.on):'<span style="color:#fff">The raft is empty</span>'}</div>
+   ${S.ok?'':`<div class="pile">${set(S.pile-S.on,Math.min(7,Math.max(1,S.pile-S.on)),'clamp(2.25rem,10vw,3.25rem)',i=>block('var(--yel)',{id:'p'+i,a:'on',l:'Put a block on the raft'}),Math.max(1,S.pile-S.on))}</div>`}`;
+  if(step===2){const b=n-S.a,ca=Math.ceil(S.a/2),cb=Math.ceil(b/2),s=`min(4rem,calc((100vw - 7.5rem - var(--side,0rem))/${ca+cb+1}))`;
+   return`<div class="raft" id="join" style="gap:${S.j?.3:5.6}rem;align-items:end">${set(S.a,ca,s,()=>block('var(--red)'))}${set(b,cb,s,()=>block('var(--teal)'))}</div>`}
+  const v=n-S.h;return`<div class="raft">${set(v,Math.min(v,3),'clamp(2rem,9vw,3.375rem)',()=>block('var(--red)'))}${S.ok?set(S.h,Math.min(S.h,3),'clamp(2rem,9vw,3.375rem)',()=>block('var(--teal)',{})):leaf}</div>`;
 }
 function foot(){
   if(S.ok)return`<button class="go" id="next" data-a="next">Next</button>`;
@@ -110,6 +120,7 @@ function foot(){
 }
 const soundButton=()=>`<button class="small" id="snd" data-a="snd" aria-pressed="${P.sound}">${P.sound?'Sound on':'Sound off'}</button>`;
 function draw(){
+  size();
   const f=document.activeElement&&document.activeElement.id;
   if(S.v==='home')app.innerHTML=`<header><span class="sp"></span>${soundButton()}<button class="small" id="gr" data-a="gate">Grown-ups</button></header>
    <div class="home"><div><h1>Easy Math with Bo</h1><p>Do five sums and win a prize for Bo.</p><button class="go" id="play" data-a="play">Play</button></div>${bo}</div>
@@ -119,13 +130,13 @@ function draw(){
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>
    <div class="eq ${S.ok?'pop':''}">${S.op==='cmp'?`${S.a} ${S.ok?(S.a>S.b?'&gt;':'&lt;'):'?'} ${S.b}`:`${S.a} ${S.sg} ${S.b} = ${S.ok?S.ans:'?'}`}</div>${sumBoard()}
    <div class="foot">${S.demo?`<button class="tip" id="skip" data-a="skip">My turn</button>`:S.ok?`<button class="go" id="next" data-a="sumnext">Next</button>`:!S.k&&!S.miss?`<button class="tip" id="ex" data-a="example">Show me an example</button>`:ready()?`<div class="picks">${S.ch.map(c=>`<button class="pick" id="k${c}" data-a="sumpick:${c}" ${S.wrong.includes(c)?'disabled':''}>${c}</button>`).join('')}</div>`:''}</div></main>`;
-  else if(S.v==='sumend')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,230px)">${bo}</div><div class="sheet"><h2>${S.pz<6?`You won ${PRIZES[S.pz][0]}!`:'5 sums done!'}</h2><div class="won" style="width:90px;margin:8px auto">${S.pz<6?PRIZES[S.pz][1]:star}</div></div><button class="go" id="nn" data-a="${S.mix?'play':'sum:'+S.op}">Play again</button></main>`;
+  else if(S.v==='sumend')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header><main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>${S.pz<6?`You won ${PRIZES[S.pz][0]}!`:'5 sums done!'}</h2><div class="won" style="width:5.625rem;margin:0.5rem auto">${S.pz<6?PRIZES[S.pz][1]:star}</div></div><button class="go" id="nn" data-a="${S.mix?'play':'sum:'+S.op}">Play again</button></main>`;
   else if(S.v==='play')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><ol>${STEPS.slice(0,last(S.n)+1).map((s,i)=>`<li class="${i===S.step?'now':i<S.step?'past':''}" ${i===S.step?'aria-current="step"':''}>${s}</li>`).join('')}</ol>${soundButton()}</header>
    <main class="play ${S.fresh?'fresh':''}"><button class="say" id="again" data-a="again" aria-label="Hear it again: ${S.msg}">${bo}<h2>${S.msg}</h2></button>
    ${S.ok?`<div class="big pop">${S.step===3?S.h:S.n}</div>`:''}${board()}<div class="foot">${foot()}</div></main>`;
   else if(S.v==='end')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button><span class="sp"></span>${soundButton()}</header>
-   <main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,230px)">${bo}</div><div class="sheet"><h2>You built ${W[S.n]}!</h2><div style="width:80px;margin:8px auto">${star}</div></div>${S.n<10?`<button class="go" id="nn" data-a="num:${S.n+1}">Build ${S.n+1}</button>`:`<button class="go" id="nn" data-a="home">All numbers</button>`}</main>`;
-  else if(S.v==='gate')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button></header><main class="play ${S.fresh?'fresh':''}"><div class="sheet" style="max-width:460px;text-align:start"><h2>For grown-ups</h2><p><label for="ans">What is ${S.x} × ${S.y}?</label></p><form id="gf"><input id="ans" inputmode="numeric" autocomplete="off"><button class="go">Open</button></form><p role="status">${S.err||''}</p></div></main>`;
+   <main class="play ${S.fresh?'fresh':''}"><div style="width:min(46vw,14.375rem)">${bo}</div><div class="sheet"><h2>You built ${W[S.n]}!</h2><div style="width:5rem;margin:0.5rem auto">${star}</div></div>${S.n<10?`<button class="go" id="nn" data-a="num:${S.n+1}">Build ${S.n+1}</button>`:`<button class="go" id="nn" data-a="home">All numbers</button>`}</main>`;
+  else if(S.v==='gate')app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button></header><main class="play ${S.fresh?'fresh':''}"><div class="sheet" style="max-width:28.75rem;text-align:start"><h2>For grown-ups</h2><p><label for="ans">What is ${S.x} × ${S.y}?</label></p><form id="gf"><input id="ans" inputmode="numeric" autocomplete="off"><button class="go">Open</button></form><p role="status">${S.err||''}</p></div></main>`;
   else app.innerHTML=`<header><button class="small" id="home" data-a="home">Home</button></header><main><div class="sheet"><h2>Right first time</h2>${STEPS.map((s,i)=>{const[k,t]=P.skill[i];return`<div class="row"><strong>${s}</strong><div class="bar"><b style="width:${t?k/t*100:0}%"></b></div><span>${t?`${k} of ${t}`:'Not played'}</span></div>`}).join('')}${Object.entries(OPS).map(([k,o])=>{const[c,t]=P.ops[k];return`<div class="row"><strong>${o.t}</strong><div class="bar"><b style="width:${t?c/t*100:0}%"></b></div><span>${t?`${c} of ${t}`:'Not played'}</span></div>`}).join('')}${Puzzles.names.map(([k,n])=>{const[c,t]=P.puz[k]||[0,0];return`<div class="row"><strong>${n}</strong><div class="bar"><b style="width:${t?c/t*100:0}%"></b></div><span>${t?`${c} of ${t}`:'Not played'}</span></div>`}).join('')}</div>
    <div class="sheet"><h2>What each game teaches</h2><p><strong>Count:</strong> one number word for each block, and the last word is the total.</p><p><strong>Build:</strong> hearing a number and making that amount.</p><p><strong>Join:</strong> two parts make a whole, the start of adding.</p><p><strong>Split:</strong> finding the missing part, the start of taking away.</p><p><strong>Add and Take away:</strong> moving blocks before choosing the answer, with totals up to 20.</p><p><strong>Make ten:</strong> filling ten first makes bigger sums easier.</p><p><strong>Hop:</strong> adding and taking away as moves along the numbers.</p><p><strong>Stories:</strong> hearing a sum in words, with 12 different stories.</p><p><strong>Which is more?</strong> comparing two amounts.</p><p>Sums get harder after two right first time, and easier after a mistake.</p><p><strong>Groups:</strong> equal groups, the start of multiplying.</p><p><strong>Share:</strong> fair shares, the start of dividing.</p><p><strong>Number bonds, All the ways and Fact family:</strong> how a number splits into parts, and how adding and taking away are linked.</p><p><strong>Tens and ones:</strong> what each digit in a two-digit number means.</p><p><strong>Bar stories and How many more?</strong> showing a sum as bars, as in Singapore math.</p><p><strong>Seesaw:</strong> the equals sign means both sides are the same.</p><p><strong>Number pyramid, Bo’s path and Mystery number:</strong> missing numbers, pairs that make ten, and comparing.</p><p><strong>Patterns, Shape builder and Who lives where?</strong> what repeats, shapes and turning, and first, second, third.</p><p>Progress stays in this device only.</p><button class="go" id="rs" data-a="reset">${S.sure?'Tap again to clear':'Clear progress'}</button></div></main>`;
   app.classList.toggle('yay',mood==='yay');app.classList.toggle('nope',mood==='nope');app.classList.toggle('hero',S.v==='home'||S.v==='end'||S.v==='sumend');after();
@@ -159,7 +170,7 @@ const act={
     mood='nope';S.miss++;S.wrong.push(c);S.msg=S.step===2?`Not ${c}. Count all the blocks.`:`Not ${c}. Start at ${S.n-S.h}. Count up to ${S.n}.`;draw();say(S.msg)}
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':');if(Puzzles.on&&a!=='home')return Puzzles.click(b);if(S.demo&&!['home','snd','skip'].includes(a))return;act[a](x,b)});
-app.addEventListener('input',e=>{if(e.target.id!=='slide'||S.j)return;const v=+e.target.value;$('#join').style.gap=90-85*v/100+'px';if(v>=95){S.j=true;S.msg='How many now?';tone(4,.4);draw();say(S.msg)}});
+app.addEventListener('input',e=>{if(e.target.id!=='slide'||S.j)return;const v=+e.target.value;$('#join').style.gap=5.6-5.3*v/100+'rem';if(v>=95){S.j=true;S.msg='How many now?';tone(4,.4);draw();say(S.msg)}});
 app.addEventListener('submit',e=>{e.preventDefault();if(+$('#ans').value===S.x*S.y)S={v:'grown'};else S.err='Not quite. Try again.';draw()});
 draw();
 /* Android's Back button asks this: true means the app went back to its home screen */
