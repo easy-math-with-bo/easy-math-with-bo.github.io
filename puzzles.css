@@ -80,3 +80,5 @@ header a.small{display:grid;place-items:center;min-height:3rem;border-radius:1re
 .hm h1,.hm p{text-wrap:balance}
 .wide .cat .game,.wide .cat .op{font-size:1.65rem}.wide .cat .op b{font-size:6.2rem}.wide .cat .game>svg{width:min(80%,10rem)}.wide .ops .op b{font-size:4.5rem}
 #app:not(.wide) .cat .game>svg{width:min(70%,6.6rem)}
+/* A TV may cut off the edges of the picture */
+.tv #app.wide{padding:1.3rem 2.6rem 1.5rem}

@@ -23,7 +23,7 @@
   function begin(){on=true;root.classList.add('keys');where=app.dataset.page}
   addEventListener('pointerdown',()=>{if(location.hash!=='#tv'){on=false;root.classList.remove('keys')}});
   /* One long press must not also press something on the next page */
-  addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat){e.preventDefault();e.stopPropagation()}},true);
+  addEventListener('keydown',e=>{if((e.key==='Enter'||e.keyCode===13)&&e.repeat){e.preventDefault();e.stopPropagation()}},true);
   addEventListener('keydown',e=>{const d=DIR[e.key];if(!d||e.ctrlKey||e.altKey||e.metaKey)return;const h=held(),first=!on;
     if(first)begin();
     if(h&&h.type==='range'&&d[0]){e.preventDefault();h.value=+h.value+d[0]*20;h.dispatchEvent(new Event('input',{bubbles:true}));return}
@@ -31,5 +31,5 @@
     e.preventDefault();if(!h||first&&h.id==='')return go(start());
     const r=h.getBoundingClientRect(),[x,y]=mid(r),far=loose=>e=>{if(e===h)return Infinity;const b=e.getBoundingClientRect(),[cx,cy]=mid(b),dx=cx-x,dy=cy-y,along=d[0]?dx*d[0]:dy*d[1],off=Math.abs(d[0]?dy:dx),gap=d[0]?Math.max(0,b.top-r.bottom,r.top-b.bottom):Math.max(0,b.left-r.right,r.left-b.right);return along<8||!loose&&along<off*.35?Infinity:along+gap*2+off*.4};
     go(best(items(),far(false))||best(items(),far(true)))});
-  if(location.hash==='#tv'){begin();go(start())}
+  if(location.hash==='#tv'){root.classList.add('tv');size();fit();begin();go(start())}
 })();
