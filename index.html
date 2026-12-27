@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Easy Math with Bo</title>
+<meta name="description" content="A free number and sums game for children aged about 6, with Bo the beaver.">
+<meta name="theme-color" content="#ffd98f">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://easy-math-with-bo.github.io/">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="puzzles.css">
+</head>
+<body>
+<svg id="scene" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="900" height="900" style="fill:var(--sky)"/><circle cx="640" cy="170" r="88" style="fill:var(--sun)"/>
+<path d="M0 330Q150 210 320 300T640 270T900 320V600H0Z" style="fill:var(--far)"/>
+<path d="M0 420Q200 330 430 410T900 380V640H0Z" style="fill:var(--mid)"/>
+<path d="M0 500Q230 470 450 495T900 480V900H0Z" style="fill:var(--river)"/>
+</svg>
+<svg class="air cloud" style="top:9%" viewBox="0 0 170 70" aria-hidden="true"><path d="M20 62a20 20 0 0 1 6-39 34 34 0 0 1 62-6 24 24 0 0 1 38 14 16 16 0 0 1 20 31z" fill="#fff" opacity=".6"/></svg>
+<svg class="air cloud two" style="top:22%" viewBox="0 0 170 70" aria-hidden="true"><path d="M20 62a20 20 0 0 1 6-39 34 34 0 0 1 62-6 24 24 0 0 1 38 14 16 16 0 0 1 20 31z" fill="#fff" opacity=".45"/></svg>
+<svg class="air wave" style="top:66%" aria-hidden="true"><defs><pattern id="wv" width="190" height="40" patternUnits="userSpaceOnUse"><path d="M10 20q35-15 70 0t70 0" fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--river2)"/></pattern></defs><rect width="100%" height="40" fill="url(#wv)"/></svg>
+<svg class="air wave b2" style="top:87%" aria-hidden="true"><rect width="100%" height="40" fill="url(#wv)"/></svg>
+<svg class="air jumper" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 20q20-20 38 0q-18 20-38 0M40 20L56 8v24z" fill="#f6b93b"/><circle cx="14" cy="17" r="3" fill="#3a1f14"/></svg>
+<div id="app"></div><div id="fx" aria-hidden="true"></div>
+<noscript><h1>Easy Math with Bo</h1><p>A free number and sums game for young children. It needs JavaScript to run.</p></noscript>
+<script src="pictures.js"></script>
+<script src="voice.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
